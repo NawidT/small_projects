@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+nexloan.db
+nexloan.db-wal
+nexloan.db-shm

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NexLoan Tool Library</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="sheet">
+      <header class="mast">
+        <div>
+          <p class="eyebrow">Neighborhood tool library</p>
+          <h1>NexLoan</h1>
+        </div>
+        <div id="who" class="who hidden"></div>
+      </header>
+
+      <section id="login-view" class="card">
+        <h2>Sign in with your library card</h2>
+        <p class="lede">
+          Seeded cards: Avery and Blair (members), Casey (staff). Password for
+          all three is <code>neighborhood</code>.
+        </p>
+        <form id="login-form">
+          <label>Email <input id="email" type="email" autocomplete="username" required /></label>
+          <label>Password <input id="password" type="password" autocomplete="current-password" required /></label>
+          <button type="submit">Stamp card</button>
+        </form>
+        <p id="login-error" class="error" hidden></p>
+      </section>
+
+      <nav id="tabs" class="tabs hidden">
+        <button data-tab="catalog" class="on">Catalog</button>
+        <button data-tab="shelf">My shelf</button>
+        <button data-tab="staff" id="staff-tab" hidden>Staff</button>
+        <button id="logout" class="ghost">Sign out</button>
+      </nav>
+
+      <section id="catalog" class="panel hidden"></section>
+      <section id="shelf" class="panel hidden"></section>
+      <section id="staff" class="panel hidden"></section>
+      <p id="flash" class="flash" hidden></p>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>
