@@ -13,6 +13,33 @@ function flash(message, isError = false) {
   el.style.borderColor = isError ? "var(--stamp)" : "var(--ink)";
 }
 
+function detailText(data, fallback) {
+  const d = data && data.detail;
+  if (typeof d === "string" && d) return d;
+  if (Array.isArray(d)) {
+    return d
+      .map((e) => (e && (e.msg || e.message)) || JSON.stringify(e))
+      .filter(Boolean)
+      .join("; ");
+  }
+  if (d != null && typeof d === "object") return JSON.stringify(d);
+  return fallback || "Request failed";
+}
+
+function apiErrorMessage(status, data, statusText) {
+  const detail = detailText(data, statusText);
+  if (status === 501) {
+    if (!detail || detail === "Not implemented") {
+      return "Not implemented yet (501).";
+    }
+    return `${detail} (501)`;
+  }
+  if (status === 409) {
+    return detail ? `${detail} (409)` : "Conflict — that copy is no longer available (409).";
+  }
+  return detail;
+}
+
 async function api(path, opts = {}) {
   const headers = { ...(opts.headers || {}) };
   if (state.token) headers.Authorization = `Bearer ${state.token}`;
@@ -26,7 +53,7 @@ async function api(path, opts = {}) {
     data = { detail: text };
   }
   if (!res.ok) {
-    const err = new Error((data && data.detail) || res.statusText);
+    const err = new Error(apiErrorMessage(res.status, data, res.statusText));
     err.status = res.status;
     throw err;
   }
@@ -220,10 +247,24 @@ document.body.addEventListener("click", async (event) => {
     if (holdBtn) {
       const id = Number(holdBtn.closest("[data-id]").dataset.id);
       const act = holdBtn.dataset.act;
-      if (act === "hold") await api("/holds", { method: "POST", body: JSON.stringify({ item_id: id }) });
-      if (act === "checkout") await api("/loans", { method: "POST", body: JSON.stringify({ item_id: id }) });
-      if (act === "wait") await api(`/items/${id}/waitlist`, { method: "POST" });
-      flash(act === "hold" ? "Hold placed." : act === "checkout" ? "Checked out." : "Joined waitlist.");
+      if (act === "hold") {
+        await api("/holds", { method: "POST", body: JSON.stringify({ item_id: id }) });
+        flash("Hold placed.");
+      } else if (act === "checkout") {
+        await api("/loans", { method: "POST", body: JSON.stringify({ item_id: id }) });
+        flash("Checked out.");
+      } else if (act === "wait") {
+        try {
+          await api(`/items/${id}/waitlist`, { method: "POST" });
+          flash("Joined waitlist.");
+        } catch (err) {
+          if (err.status === 501) {
+            flash("Waitlist is not enabled yet.", true);
+          } else {
+            throw err;
+          }
+        }
+      }
       await refresh();
     }
     if (ret) {
@@ -244,6 +285,17 @@ document.body.addEventListener("click", async (event) => {
     }
   } catch (err) {
     flash(err.message, true);
+    // 409: inventory changed under us — refresh so counts match the server.
+    // 501: stretch/stub endpoints (e.g. waitlist) — keep the button, show the flash.
+    if (err.status === 409 && state.user) {
+      const msg = err.message;
+      try {
+        await refresh();
+        flash(msg, true);
+      } catch (_) {
+        /* keep the conflict flash */
+      }
+    }
   }
 });
 

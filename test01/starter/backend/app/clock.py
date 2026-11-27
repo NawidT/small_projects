@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import os
 from datetime import datetime, timezone
 
 
 def now() -> datetime:
-    # Starter uses wall-clock local time. Product rules say UTC.
-    return datetime.now()
+    frozen = os.environ.get("NEXLOAN_NOW")
+    if frozen:
+        return datetime.fromisoformat(frozen.replace("Z", "+00:00")).astimezone(timezone.utc)
+    return datetime.now(timezone.utc)
 
 
 def iso(dt: datetime) -> str:

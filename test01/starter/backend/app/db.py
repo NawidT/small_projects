@@ -71,7 +71,7 @@ def db_path() -> str:
 
 
 def connect() -> sqlite3.Connection:
-    conn = sqlite3.connect(db_path(), timeout=8.0)
+    conn = sqlite3.connect(db_path(), timeout=8.0, isolation_level=None)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA journal_mode = WAL")
@@ -83,12 +83,31 @@ def get_db() -> Generator[sqlite3.Connection, None, None]:
     conn = connect()
     try:
         yield conn
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
     finally:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK")
         conn.close()
+
+
+def begin_write(conn: sqlite3.Connection) -> None:
+    conn.execute("BEGIN IMMEDIATE")
+
+
+def write_tx(conn: sqlite3.Connection):
+    from contextlib import contextmanager
+
+    @contextmanager
+    def _tx():
+        begin_write(conn)
+        try:
+            yield
+            conn.execute("COMMIT")
+        except Exception:
+            if conn.in_transaction:
+                conn.execute("ROLLBACK")
+            raise
+
+    return _tx()
 
 
 def init_schema(conn: sqlite3.Connection) -> None:

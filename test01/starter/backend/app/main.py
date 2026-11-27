@@ -3,12 +3,22 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from .auth import create_session, get_current_user, public_user, require_staff, verify_password
 from .db import get_db
 from .inventory import item_to_dict
+from .library import (
+    create_hold as place_hold,
+    create_loan as place_loan,
+    get_loan_for_reader,
+    list_my_holds,
+    list_my_loans,
+    list_staff_loans,
+    loan_to_dict,
+    return_loan as mark_returned,
+)
 from .schemas import HoldIn, LoanIn, LoginIn
 
 app = FastAPI(title="NexLoan", docs_url=None, redoc_url=None)
@@ -44,39 +54,37 @@ def list_items(user=Depends(get_current_user), conn=Depends(get_db)):
 
 @app.post("/api/holds")
 def create_hold(body: HoldIn, user=Depends(get_current_user), conn=Depends(get_db)):
-    raise HTTPException(status_code=501, detail="Not implemented")
+    return place_hold(conn, user, body.item_id, body.quantity)
 
 
 @app.get("/api/me/holds")
 def my_holds(user=Depends(get_current_user), conn=Depends(get_db)):
-    raise HTTPException(status_code=501, detail="Not implemented")
+    return list_my_holds(conn, user)
 
 
 @app.post("/api/loans")
 def create_loan(body: LoanIn, user=Depends(get_current_user), conn=Depends(get_db)):
-    raise HTTPException(status_code=501, detail="Not implemented")
+    return place_loan(conn, user, body.item_id, body.quantity, body.hold_id)
 
 
 @app.get("/api/me/loans")
 def my_loans(user=Depends(get_current_user), conn=Depends(get_db)):
-    # Spike from the catalog work — this query is unfinished.
-    # rows = conn.execute("SELECT * FROM loans ORDER BY checked_out_at DESC").fetchall()
-    raise HTTPException(status_code=501, detail="Not implemented")
+    return list_my_loans(conn, user)
 
 
 @app.get("/api/loans/{loan_id}")
 def get_loan(loan_id: int, user=Depends(get_current_user), conn=Depends(get_db)):
-    raise HTTPException(status_code=501, detail="Not implemented")
+    return loan_to_dict(conn, get_loan_for_reader(conn, loan_id, user))
 
 
 @app.post("/api/loans/{loan_id}/return")
 def return_loan(loan_id: int, user=Depends(get_current_user), conn=Depends(get_db)):
-    raise HTTPException(status_code=501, detail="Not implemented")
+    return mark_returned(conn, user, loan_id)
 
 
 @app.get("/api/staff/loans")
 def staff_loans(user=Depends(require_staff), conn=Depends(get_db)):
-    raise HTTPException(status_code=501, detail="Not implemented")
+    return list_staff_loans(conn)
 
 
 @app.post("/api/items/{item_id}/waitlist")
