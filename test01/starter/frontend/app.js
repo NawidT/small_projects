@@ -247,30 +247,35 @@ document.body.addEventListener("click", async (event) => {
     if (holdBtn) {
       const id = Number(holdBtn.closest("[data-id]").dataset.id);
       const act = holdBtn.dataset.act;
+      let okMsg = "";
+      let errMsg = "";
       if (act === "hold") {
         await api("/holds", { method: "POST", body: JSON.stringify({ item_id: id }) });
-        flash("Hold placed.");
+        okMsg = "Hold placed.";
       } else if (act === "checkout") {
         await api("/loans", { method: "POST", body: JSON.stringify({ item_id: id }) });
-        flash("Checked out.");
+        okMsg = "Checked out.";
       } else if (act === "wait") {
+        // Stretch: keep the button; 501 is expected until waitlist ships.
         try {
           await api(`/items/${id}/waitlist`, { method: "POST" });
-          flash("Joined waitlist.");
+          okMsg = "Joined waitlist.";
         } catch (err) {
           if (err.status === 501) {
-            flash("Waitlist is not enabled yet.", true);
+            errMsg = err.message || "Waitlist is not enabled yet (501).";
           } else {
             throw err;
           }
         }
       }
       await refresh();
+      if (errMsg) flash(errMsg, true);
+      else if (okMsg) flash(okMsg);
     }
     if (ret) {
       await api(`/loans/${ret.dataset.return}/return`, { method: "POST" });
-      flash("Returned.");
       await refresh();
+      flash("Returned.");
     }
     if (fromHold) {
       await api("/loans", {
@@ -280,8 +285,8 @@ document.body.addEventListener("click", async (event) => {
           hold_id: Number(fromHold.dataset.fromHold),
         }),
       });
-      flash("Checked out from hold.");
       await refresh();
+      flash("Checked out from hold.");
     }
   } catch (err) {
     flash(err.message, true);
