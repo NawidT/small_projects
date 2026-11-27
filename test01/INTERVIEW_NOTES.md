@@ -12,7 +12,7 @@ Users (id, name)
 
 Items (id, name, totalcount, holds, loans, availablecount)
 
-Loans (id, userid, itemid, quantity, enddate)
+Loans (id, userid, itemid, quantity, startdate, enddate)
 
 Holds (id, userid, itemid, quantity)
 
@@ -28,21 +28,21 @@ once returned, then remove from Loans
 
 for a hold: 
 add an row onto the Holds table
-within the backend, add to a queue of holdRemovals with endMin
-backend checks every minute if the first queue item should be popped
+within the backend, create a timer with callback to call API /remove-hold
 at a hold remove event (checkout, timer)
-when hold is removed from queue, remove row from DB
+when hold is callback from timer, remove row from DB
 
 for a return:
-remove from loans table
+remove from loans table and update Items table
 
 ## API
 
 external endpoints
 /checkout removes any hold, then checks /can-checkout then adds row and then updates Items
 /return checks if loan exists, then removes the loan and then updates Items
-/create-hold checks /can-checkout, then create a loan
-
+/create-hold checks /can-checkout, then create a hold
+/remove-hold checks if hold, remove row
+/my-loans returns all my loans
 
 
 internal endpoints
