@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PadBook Trailhead</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="sheet">
+      <header class="mast">
+        <div>
+          <p class="eyebrow">Trailhead overnight pads</p>
+          <h1>PadBook</h1>
+        </div>
+        <div id="who" class="who hidden"></div>
+      </header>
+
+      <section id="login-view" class="card">
+        <h2>Sign in with your trail pass</h2>
+        <p class="lede">
+          Seeded passes: Drew and Ellis (members), Finn (ranger). Password for
+          all three is <code>trailhead</code>.
+        </p>
+        <form id="login-form">
+          <label>Email <input id="email" type="email" autocomplete="username" required /></label>
+          <label>Password <input id="password" type="password" autocomplete="current-password" required /></label>
+          <button type="submit">Enter trailhead</button>
+        </form>
+        <p id="login-error" class="error" hidden></p>
+      </section>
+
+      <nav id="tabs" class="tabs hidden">
+        <button data-tab="catalog" class="on">Pad map</button>
+        <button data-tab="shelf">My itinerary</button>
+        <button data-tab="staff" id="staff-tab" hidden>Ranger</button>
+        <button id="logout" class="ghost">Sign out</button>
+      </nav>
+
+      <section id="catalog" class="panel hidden"></section>
+      <section id="shelf" class="panel hidden"></section>
+      <section id="staff" class="panel hidden"></section>
+      <p id="flash" class="flash" hidden></p>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>

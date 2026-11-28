@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+padbook.db
+padbook.db-wal
+padbook.db-shm
